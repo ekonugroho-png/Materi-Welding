@@ -1609,62 +1609,134 @@ table.tech th{color:var(--cyan);background:rgba(42,99,159,.15);letter-spacing:.0
   border: 1px solid var(--panel-border);
 }
 .tool-card .tc-ill.has-img {
-  height: 130px;
+  height: 138px;
+  padding: 0;
 }
-.tc-ill img {
+.tc-ill img.tool-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform .25s ease;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity .25s ease, transform .25s ease;
 }
-.tool-card:hover .tc-ill img {
+.tc-ill.photo-loaded img.tool-photo {
+  opacity: 1;
+}
+.tool-card:hover .tc-ill.photo-loaded img.tool-photo {
   transform: scale(1.04);
 }
 .tc-ill .tc-fallback {
-  display: none;
+  display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   color: var(--cyan);
+}
+.tc-ill.photo-loaded .tc-fallback {
+  display: none;
 }
 .tc-ill .tc-fallback svg {
   width: 42px;
   height: 42px;
 }
 .tool-card .tc-num {
-  z-index: 2;
+  z-index: 3;
 }
-.tool-card.has-photo .tc-num {
+.tool-card.photo-loaded .tc-num {
   top: 10px;
   right: 10px;
-  background: rgba(8,17,31,.78);
-  color: #e2e8f0;
+  background: rgba(8,17,31,.82);
+  color: #f8fafc;
   padding: 2px 6px;
   border-radius: 6px;
-  border: 1px solid rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.18);
   backdrop-filter: blur(4px);
 }
 .modal-tool-grid {
   display: grid;
-  grid-template-columns: 160px 1fr;
+  grid-template-columns: 200px 1fr;
   gap: 16px;
   align-items: start;
 }
 .modal-tool-grid .tc-ill {
-  height: 160px;
+  height: 200px;
   width: 100%;
   margin: 0;
+  background: rgba(7,19,36,.55);
+}
+[data-theme="light"] .modal-tool-grid .tc-ill {
+  background: #edf4fc;
+}
+.modal-tool-grid .tc-ill img.tool-photo {
+  object-fit: contain;
+  padding: 4px;
+}
+.tool-img-helper {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.tool-img-helper.hidden {
+  display: none;
+}
+.tool-img-helper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.tool-img-helper-title {
+  font-weight: 700;
+  color: var(--heading);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tool-img-helper-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.tool-img-input {
+  flex: 1 1 170px;
+  min-width: 150px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: rgba(145,187,235,.06);
+  color: var(--text);
+  font-size: 12px;
+}
+[data-theme="light"] .tool-img-input {
+  background: #f8fbff;
+}
+.tool-img-status {
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.5;
 }
 @media(max-width:570px) {
   .tool-card .tc-ill.has-img {
-    height: 98px;
+    height: 104px;
   }
   .modal-tool-grid {
     grid-template-columns: 1fr;
   }
   .modal-tool-grid .tc-ill {
-    height: 180px;
+    height: 190px;
   }
 }
 </style>
@@ -2437,29 +2509,274 @@ App.renderers.dasar=function(){
 
 /* ---------- MENU 3: PERALATAN & APD ---------- */
 App.tools=[
-  {n:'Tempat Kerja',en:'Workstation',ic:'grid-2x2',img:'img/Tempat Kerja.jpeg',fn:'Area kerja yang aman & terorganisir untuk pengelasan',use:'Pastikan ventilasi baik, bebas bahan mudah terbakar',note:'Bersihkan area dari debu logam & sisa elektroda'},
-  {n:'Mesin Las',en:'Welding Machine',ic:'cpu',img:'img/Mesin Las.jpeg',fn:'Sumber arus listrik untuk menyalakan busur las',use:'Pilih polaritas & arus sesuai elektroda & tebal material',note:'Periksa kabel & saklar sebelum dihidupkan'},
-  {n:'Meja Las',en:'Welding Table',ic:'table',img:'img/Meja Las.jpeg',fn:'Permukaan kerja logam, terhubung ground clamp',use:'Klem ground pada meja, pastikan kontak listrik baik',note:'Jadikan jalur pengembalian arus yang andal'},
-  {n:'Kabel Las',en:'Welding Cable',ic:'cable',img:'img/Kabel Las.jpeg',fn:'Menghantarkan arus dari mesin ke holder & ground',use:'Periksa isolasi, jangan ada bagian terbuka',note:'Ganti jika kabel retak/terkelupas'},
-  {n:'Pemegang Elektroda',en:'Electrode Holder',ic:'grip',img:'img/Pemegang Elektroda.jpeg',fn:'Memegang elektroda & menghantarkan arus',use:'Cekam elektroda pada alur holder dengan kuat',note:'Jaga isolasi pegangan tetap kering'},
-  {n:'Klem Massa',en:'Ground Clamp',ic:'link',img:'img/Klem Masa.jpeg',fn:'Menyalurkan arus balik dari benda kerja ke mesin',use:'Klem pada benda kerja/meja yang bersih',note:'Kontak buruk → panas berlebih & las tidak stabil'},
-  {n:'Palu Terak',en:'Chipping Hammer',ic:'hammer',img:'img/Palu Terak.jpeg',fn:'Membersihkan terak (slag) dari rigi las',use:'Ketuk slag setelah las membeku & dingin',note:'Pakai kacamata saat memukul terak'},
-  {n:'Tang Panas',en:'Hot Pliers',ic:'wrench',img:'img/Tang Panas.jpeg',fn:'Memegang elektroda sisa yang masih panas',use:'Gunakan hanya untuk elektroda panas',note:'Jangan gunakan tang biasa untuk benda panas'},
-  {n:'Sikat Baja',en:'Wire Brush',ic:'brush',img:'img/Sikat Baja.jpeg',fn:'Membersihkan sisa terak & kotoran permukaan',use:'Sikat sebelum & sesudah pengelasan',note:'Gerak searah rigi las'},
-  {n:'Topeng Las',en:'Welding Helmet',ic:'shield',img:'img/Topeng Las.jpeg',fn:'Melindungi mata & wajah dari sinar UV/IR & percikan',use:'Pakai filter lensa yang sesuai (shade)',note:'Ganti lensa jika retak atau gelap tidak merata'},
-  {n:'Apron',en:'Apron',ic:'shirt',img:'img/Apron.jpeg',fn:'Melindungi dada & tubuh dari percikan & panas',use:'Kenakan dengan tali terikat rapat',note:'Periksa apakah kulit tahan panas & tidak berlubang'},
-  {n:'Sarung Tangan',en:'Gloves',ic:'hand',img:'img/Sarung Tangan.jpeg',fn:'Melindungi tangan dari panas, sengatan listrik & percikan',use:'Sarung tangan las tahan panas, kering',note:'Jangan pakai sarung basah'},
-  {n:'Pelindung Lengan',en:'Sleeves',ic:'arm',img:'img/Pelindung Lengan.jpeg',fn:'Melindungi lengan dari percikan busur',use:'Dipakai bersama apron, menutupi lengan baju',note:'Periksa karet & jahitan'},
-  {n:'Safety Shoes',en:'Safety Shoes',ic:'footprints',img:'img/Safety Shoes.jpeg',fn:'Melindungi kaki dari benda jatuh & listrik',use:'Sepatu safety dengan toe cap baja',note:'Sol harus tahan listrik & anti-slip'},
+  {n:'Tempat Kerja',en:'Workstation',ic:'grid-2x2',files:['Tempat Kerja'],aliases:['tempat kerja','workstation','ruang kerja'],fn:'Area kerja yang aman & terorganisir untuk pengelasan',use:'Pastikan ventilasi baik, bebas bahan mudah terbakar',note:'Bersihkan area dari debu logam & sisa elektroda'},
+  {n:'Mesin Las',en:'Welding Machine',ic:'cpu',files:['Mesin Las'],aliases:['mesin las','welding machine','trafo las'],fn:'Sumber arus listrik untuk menyalakan busur las',use:'Pilih polaritas & arus sesuai elektroda & tebal material',note:'Periksa kabel & saklar sebelum dihidupkan'},
+  {n:'Meja Las',en:'Welding Table',ic:'table',files:['Meja Las'],aliases:['meja las','welding table'],fn:'Permukaan kerja logam, terhubung ground clamp',use:'Klem ground pada meja, pastikan kontak listrik baik',note:'Jadikan jalur pengembalian arus yang andal'},
+  {n:'Kabel Las',en:'Welding Cable',ic:'cable',files:['Kabel Las'],aliases:['kabel las','welding cable'],fn:'Menghantarkan arus dari mesin ke holder & ground',use:'Periksa isolasi, jangan ada bagian terbuka',note:'Ganti jika kabel retak/terkelupas'},
+  {n:'Pemegang Elektroda',en:'Electrode Holder',ic:'grip',files:['Pemegang Elektroda'],aliases:['pemegang elektroda','pemegang electroda','electrode holder','holder','stinger'],fn:'Memegang elektroda & menghantarkan arus',use:'Cekam elektroda pada alur holder dengan kuat',note:'Jaga isolasi pegangan tetap kering'},
+  {n:'Klem Massa',en:'Ground Clamp',ic:'link',files:['Klem Masa','Klem Massa'],aliases:['klem masa','klem massa','ground clamp','klem tanah','clamp massa'],fn:'Menyalurkan arus balik dari benda kerja ke mesin',use:'Klem pada benda kerja/meja yang bersih',note:'Kontak buruk → panas berlebih & las tidak stabil'},
+  {n:'Palu Terak',en:'Chipping Hammer',ic:'hammer',files:['Palu Terak'],aliases:['palu terak','chipping hammer','palu las'],fn:'Membersihkan terak (slag) dari rigi las',use:'Ketuk slag setelah las membeku & dingin',note:'Pakai kacamata saat memukul terak'},
+  {n:'Tang Panas',en:'Hot Pliers',ic:'wrench',files:['Tang Panas'],aliases:['tang panas','hot pliers','tang las'],fn:'Memegang elektroda sisa yang masih panas',use:'Gunakan hanya untuk elektroda panas',note:'Jangan gunakan tang biasa untuk benda panas'},
+  {n:'Sikat Baja',en:'Wire Brush',ic:'brush',files:['Sikat Baja'],aliases:['sikat baja','wire brush','sikat kawat'],fn:'Membersihkan sisa terak & kotoran permukaan',use:'Sikat sebelum & sesudah pengelasan',note:'Gerak searah rigi las'},
+  {n:'Topeng Las',en:'Welding Helmet',ic:'shield',files:['Topeng Las'],aliases:['topeng las','welding helmet','helm las','kedok las'],fn:'Melindungi mata & wajah dari sinar UV/IR & percikan',use:'Pakai filter lensa yang sesuai (shade)',note:'Ganti lensa jika retak atau gelap tidak merata'},
+  {n:'Apron',en:'Apron',ic:'shirt',files:['Apron'],aliases:['apron','celemek'],fn:'Melindungi dada & tubuh dari percikan & panas',use:'Kenakan dengan tali terikat rapat',note:'Periksa apakah kulit tahan panas & tidak berlubang'},
+  {n:'Sarung Tangan',en:'Gloves',ic:'hand',files:['Sarung Tangan'],aliases:['sarung tangan','gloves','sarung tangan las'],fn:'Melindungi tangan dari panas, sengatan listrik & percikan',use:'Sarung tangan las tahan panas, kering',note:'Jangan pakai sarung basah'},
+  {n:'Pelindung Lengan',en:'Sleeves',ic:'arm',files:['Pelindung Lengan'],aliases:['pelindung lengan','sleeves','arm guard'],fn:'Melindungi lengan dari percikan busur',use:'Dipakai bersama apron, menutupi lengan baju',note:'Periksa karet & jahitan'},
+  {n:'Safety Shoes',en:'Safety Shoes',ic:'footprints',files:['Safety Shoes'],aliases:['safety shoes','sepatu safety','sepatu las'],fn:'Melindungi kaki dari benda jatuh & listrik',use:'Sepatu safety dengan toe cap baja',note:'Sol harus tahan listrik & anti-slip'},
 ];
-App.renderToolVisual=function(t,large){
-  const iconSize=large?' style="width:48px;height:48px"':'';
-  if(t.img){
-    return `<img src="${encodeURI(t.img)}" alt="${t.n}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="tc-fallback"><i data-lucide="${t.ic}"${iconSize}></i></span>`;
+App.toolImg={
+  resolved:{},
+  detectedFolder:null,
+  repoTreePromise:null,
+  repoMeta:null,
+  token:0,
+  encodePath(p){
+    return String(p||'').split('/').map(seg=>seg?encodeURIComponent(seg):'').join('/');
+  },
+  norm(s){
+    return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  },
+  stem(p){
+    const base=String(p||'').split('/').pop()||'';
+    return base.replace(/\.[^.]+$/,'');
+  },
+  cleanFolder(f){
+    const v=String(f||'').trim().replace(/^\/+/,'').replace(/\/+$/,'');
+    return v?v+'/':'';
+  },
+  parseRepoSpec(raw){
+    const s=String(raw||'').trim();
+    if(!s)return null;
+    const mUrl=s.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+    if(mUrl)return {owner:mUrl[1],repo:mUrl[2].replace(/\.git$/i,'')};
+    const mPages=s.match(/([^/\s.]+)\.github\.io(?:\/([^/\s#?]+))?/i);
+    if(mPages){
+      const o=mPages[1];
+      const r=(mPages[2]&&!/\.html?$/i.test(mPages[2]))?mPages[2]:(o+'.github.io');
+      return {owner:o,repo:r};
+    }
+    const mShort=s.match(/^([^/\s]+)\/([^/\s]+)$/);
+    if(mShort)return {owner:mShort[1],repo:mShort[2].replace(/\.git$/i,'')};
+    return null;
+  },
+  detectGitHubTargets(){
+    const targets=[];
+    const savedRepo=localStorage.getItem('wls-tool-repo')||'';
+    const custom=this.parseRepoSpec(savedRepo);
+    if(custom){
+      targets.push({owner:custom.owner,repo:custom.repo,pagesBase:`https://${custom.owner}.github.io/${custom.repo===custom.owner+'.github.io'?'':custom.repo+'/'}`});
+    }
+    if(/\.github\.io$/i.test(location.hostname)){
+      const owner=location.hostname.replace(/\.github\.io$/i,'');
+      const segs=location.pathname.split('/').filter(Boolean);
+      if(segs.length>0 && !/\.html?$/i.test(segs[0])){
+        targets.push({owner,repo:segs[0],pagesBase:`/${segs[0]}/`});
+      }
+      targets.push({owner,repo:`${owner}.github.io`,pagesBase:'/'});
+    }
+    return targets;
+  },
+  async fetchRepoImageTree(force){
+    if(this.repoTreePromise && !force)return this.repoTreePromise;
+    this.repoTreePromise=(async()=>{
+      const targets=this.detectGitHubTargets();
+      for(const t of targets){
+        const cacheKey=`wls-gh-tree:${t.owner}/${t.repo}`;
+        if(!force){
+          try{
+            const cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');
+            if(cached && Date.now()-cached.ts<300000 && Array.isArray(cached.files)){
+              this.repoMeta={owner:t.owner,repo:t.repo,branch:cached.branch,pagesBase:t.pagesBase};
+              return cached.files;
+            }
+          }catch(_){}
+        }
+        for(const branch of ['HEAD','main','master']){
+          try{
+            const resp=await fetch(`https://api.github.com/repos/${encodeURIComponent(t.owner)}/${encodeURIComponent(t.repo)}/git/trees/${branch}?recursive=1`,{headers:{Accept:'application/vnd.github+json'}});
+            if(!resp.ok)continue;
+            const data=await resp.json();
+            if(!data||!Array.isArray(data.tree))continue;
+            const files=data.tree
+              .filter(item=>item.type==='blob' && /\.(jpe?g|png|webp|gif|svg|bmp|avif)$/i.test(item.path))
+              .map(item=>item.path);
+            this.repoMeta={owner:t.owner,repo:t.repo,branch,pagesBase:t.pagesBase};
+            try{sessionStorage.setItem(cacheKey,JSON.stringify({ts:Date.now(),branch,files}));}catch(_){}
+            return files;
+          }catch(_){}
+        }
+      }
+      return [];
+    })();
+    return this.repoTreePromise;
+  },
+  matchInRepo(tool,files){
+    if(!files||!files.length)return [];
+    const savedFolder=this.cleanFolder(localStorage.getItem('wls-tool-folder')||'');
+    const ordered=savedFolder
+      ? [...files.filter(f=>f.toLowerCase().startsWith(savedFolder.toLowerCase())),...files.filter(f=>!f.toLowerCase().startsWith(savedFolder.toLowerCase()))]
+      : files;
+    const aliases=(tool.aliases||[tool.n,tool.en]).map(a=>this.norm(a));
+    const hits=[];
+    for(const f of ordered){
+      if(aliases.includes(this.norm(this.stem(f))))hits.push(f);
+    }
+    if(hits.length)return hits;
+    const longAliases=[...aliases].filter(a=>a.length>=4).sort((a,b)=>b.length-a.length);
+    for(const a of longAliases){
+      for(const f of ordered){
+        const sn=this.norm(this.stem(f));
+        if(sn.includes(a) || (sn.length>=4 && a.includes(sn))){
+          if(!hits.includes(f))hits.push(f);
+        }
+      }
+    }
+    return hits;
+  },
+  buildCandidates(idx,repoFiles){
+    const t=App.tools[idx];
+    const list=[];
+    const add=u=>{if(u && !list.includes(u))list.push(u);};
+    if(this.resolved[idx])add(this.resolved[idx]);
+    // 1. Exact matches discovered via GitHub repository tree
+    const matches=this.matchInRepo(t,repoFiles);
+    if(matches.length && this.repoMeta){
+      const {owner,repo,branch,pagesBase}=this.repoMeta;
+      for(const path of matches){
+        const enc=this.encodePath(path);
+        const onSameOrigin=/\.github\.io$/i.test(location.hostname) && pagesBase.startsWith('/');
+        if(onSameOrigin)add(pagesBase+enc);
+        add(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${branch}/${enc}`);
+        if(!onSameOrigin)add(pagesBase+enc);
+      }
+    }
+    // 2. Folder & filename fallback matrix (works offline, on private repos, or when API is rate-limited)
+    const savedFolder=localStorage.getItem('wls-tool-folder');
+    const folders=[];
+    const addFolder=f=>{if(!folders.includes(f))folders.push(f);};
+    if(savedFolder!==null && savedFolder!==''){addFolder(this.cleanFolder(savedFolder));}
+    if(this.detectedFolder!==null){addFolder(this.detectedFolder);}
+    ['img/','','Img/','IMG/','images/','Images/','gambar/','Gambar/','foto/','Foto/','assets/','assets/img/','assets/images/','peralatan/','apd/','../img/'].forEach(addFolder);
+    const stems=[];
+    const addStem=s=>{if(s && !stems.includes(s))stems.push(s);};
+    (t.files||[t.n]).forEach(addStem);
+    addStem(t.n);
+    const primaryExts=['.jpeg','.jpg','.JPEG','.JPG','.png','.PNG','.webp'];
+    const extraExts=['.jpeg','.jpg','.png','.JPG','.JPEG','.PNG'];
+    folders.forEach((folder,fi)=>{
+      const exts=fi<2?primaryExts:extraExts;
+      for(const st of stems){
+        for(const ext of exts){
+          add(this.encodePath(folder+st+ext));
+        }
+      }
+    });
+    // Also try lowercase and hyphenated names in primary folders
+    for(const folder of folders.slice(0,3)){
+      for(const st of stems){
+        const lower=st.toLowerCase();
+        const dash=lower.replace(/\s+/g,'-');
+        const under=lower.replace(/\s+/g,'_');
+        for(const v of [lower,dash,under]){
+          for(const ext of ['.jpeg','.jpg','.png']){
+            add(this.encodePath(folder+v+ext));
+          }
+        }
+      }
+    }
+    return list;
+  },
+  probeUrl(url){
+    return new Promise(resolve=>{
+      const im=new Image();
+      let done=false;
+      const finish=ok=>{if(done)return;done=true;resolve(ok);};
+      const timer=setTimeout(()=>finish(false),8000);
+      im.onload=()=>{clearTimeout(timer);finish(im.naturalWidth>0);};
+      im.onerror=()=>{clearTimeout(timer);finish(false);};
+      im.src=url;
+    });
+  },
+  async resolveOne(idx,repoFiles){
+    const candidates=this.buildCandidates(idx,repoFiles);
+    for(const url of candidates){
+      const ok=await this.probeUrl(url);
+      if(ok){
+        this.resolved[idx]=url;
+        if(!/^https?:/i.test(url) && !url.startsWith('/')){
+          const lastSlash=url.lastIndexOf('/');
+          this.detectedFolder=lastSlash>=0?decodeURI(url.slice(0,lastSlash+1)):'';
+        }
+        return url;
+      }
+    }
+    return null;
+  },
+  applyToCard(idx,url){
+    const ill=document.querySelector(`[data-tool-ill="${idx}"]`);
+    const card=document.querySelector(`[data-tool="${idx}"]`);
+    if(!ill||!card)return;
+    const img=ill.querySelector('img.tool-photo');
+    if(url && img){
+      img.src=url;
+      ill.classList.add('photo-loaded');
+      card.classList.add('photo-loaded');
+    }else{
+      ill.classList.remove('photo-loaded');
+      card.classList.remove('photo-loaded');
+    }
+  },
+  async loadAll(force){
+    const myToken=++this.token;
+    if(force){
+      this.resolved={};
+      this.detectedFolder=null;
+      this.repoTreePromise=null;
+    }
+    const statusTag=document.getElementById('toolImgCount');
+    const helper=document.getElementById('toolImgHelper');
+    const statusText=document.getElementById('toolImgStatus');
+    if(statusTag)statusTag.textContent='Memuat foto…';
+    const repoFiles=await this.fetchRepoImageTree(force);
+    if(myToken!==this.token)return;
+    let loaded=0;
+    const missing=[];
+    // Resolve index 10 (Apron) first so detectedFolder is learned immediately on local/private setups
+    const order=[10,0,1,2,3,4,5,6,7,8,9,11,12,13];
+    // Run first item to discover folder fast, then rest in parallel
+    const firstIdx=order[0];
+    const firstUrl=await this.resolveOne(firstIdx,repoFiles);
+    if(myToken!==this.token)return;
+    if(firstUrl){loaded++;this.applyToCard(firstIdx,firstUrl);}
+    else{missing.push(App.tools[firstIdx].n);this.applyToCard(firstIdx,null);}
+    await Promise.all(order.slice(1).map(async idx=>{
+      const url=await this.resolveOne(idx,repoFiles);
+      if(myToken!==this.token)return;
+      if(url){loaded++;this.applyToCard(idx,url);}
+      else{missing.push(App.tools[idx].n);this.applyToCard(idx,null);}
+    }));
+    if(myToken!==this.token)return;
+    if(statusTag){
+      statusTag.textContent=loaded===App.tools.length?`${App.tools.length} Alat · Foto Aktif`:`Foto ${loaded}/${App.tools.length}`;
+      statusTag.className='tag '+(loaded===App.tools.length?'green':'amber');
+    }
+    if(helper && statusText){
+      if(loaded<App.tools.length){
+        helper.classList.remove('hidden');
+        const repoInfo=this.repoMeta?`Repositori terdeteksi: ${this.repoMeta.owner}/${this.repoMeta.repo} (${repoFiles.length} file gambar ditemukan). `:'';
+        statusText.textContent=`${repoInfo}Foto termuat ${loaded}/${App.tools.length}. Belum ditemukan: ${missing.join(', ')}. Pastikan nama folder atau nama file di GitHub sesuai, lalu klik Muat Ulang.`;
+      }else if(!helper.dataset.pinned){
+        helper.classList.add('hidden');
+      }else{
+        statusText.textContent=`Semua ${loaded}/${App.tools.length} foto berhasil dimuat.`;
+      }
+    }
   }
-  return `<i data-lucide="${t.ic}"${iconSize}></i>`;
 };
 App.renderers.peralatan=function(){
+  const rawSavedFolder=localStorage.getItem('wls-tool-folder');
+  const savedFolder=rawSavedFolder!==null?rawSavedFolder:'img';
+  const savedRepo=localStorage.getItem('wls-tool-repo')||'';
   return `
   <div class="panel-header">
     <div class="panel-title-wrap">
@@ -2468,32 +2785,89 @@ App.renderers.peralatan=function(){
       <p class="panel-subtitle">Katalog 14 peralatan & APD pengelasan. Klik kartu untuk melihat detail fungsi, cara pakai, dan catatan keselamatan.</p>
     </div>
     <div class="panel-tools">
-      <span class="tag">${App.tools.length} Alat</span>
+      <span class="tag" id="toolImgCount">${App.tools.length} Alat</span>
+      <button type="button" class="tool-btn" id="toolImgConfigBtn" title="Atur folder gambar atau repositori GitHub"><i data-lucide="settings"></i> Atur Gambar</button>
     </div>
   </div>
   <div class="panel-body">
     <div class="content-scroll">
+      <div class="tool-img-helper hidden" id="toolImgHelper">
+        <div class="tool-img-helper-head">
+          <span class="tool-img-helper-title"><i data-lucide="info" style="width:15px;height:15px"></i> Sumber Gambar Peralatan & APD</span>
+          <button type="button" class="tool-btn" id="toolImgCloseHelper" style="padding:4px 9px;font-size:11px">Tutup</button>
+        </div>
+        <div>Sistem mencari gambar secara otomatis dari folder <code>img/</code> dan repositori GitHub Anda. Jika foto berada di folder lain atau dibuka dari komputer lokal, masukkan nama folder atau repositori GitHub di bawah:</div>
+        <div class="tool-img-helper-form">
+          <input type="text" id="toolFolderInput" class="tool-img-input" value="${savedFolder.replace(/"/g,'&quot;')}" placeholder="Nama folder (cth: img atau kosongkan)" aria-label="Nama folder gambar">
+          <input type="text" id="toolRepoInput" class="tool-img-input" value="${savedRepo.replace(/"/g,'&quot;')}" placeholder="Opsional: username/nama-repo GitHub" aria-label="Repositori GitHub">
+          <button type="button" class="tool-btn primary" id="toolImgApplyBtn"><i data-lucide="refresh-cw"></i> Muat Ulang</button>
+          <button type="button" class="tool-btn" id="toolImgResetBtn">Reset</button>
+        </div>
+        <div class="tool-img-status" id="toolImgStatus">Mencari gambar…</div>
+      </div>
       <div class="grid-cards">
-        ${App.tools.map((t,i)=>`
-          <div class="tool-card ${t.img?'has-photo':''}" data-tool="${i}">
+        ${App.tools.map((t,i)=>{
+          const cached=App.toolImg.resolved[i];
+          return `
+          <div class="tool-card ${cached?'photo-loaded':''}" data-tool="${i}">
             <span class="tc-num">${String(i+1).padStart(2,'0')}</span>
-            <div class="tc-ill ${t.img?'has-img':''}">${App.renderToolVisual(t,false)}</div>
+            <div class="tc-ill has-img ${cached?'photo-loaded':''}" data-tool-ill="${i}">
+              <img class="tool-photo" data-tool-img="${i}" ${cached?`src="${cached}"`:''} alt="${t.n}" decoding="async">
+              <span class="tc-fallback"><i data-lucide="${t.ic}"></i></span>
+            </div>
             <div class="tc-name">${t.n}</div>
             <div class="tc-en">${t.en}</div>
-          </div>
-        `).join('')}
+          </div>`;
+        }).join('')}
       </div>
       <div class="note-safety mt-3"><i data-lucide="alert-octagon"></i><div><strong>K3:</strong> Seluruh APD wajib diperiksa sebelum praktik. Kerusakan isolasi kabel, lensa topeng, atau sol sepatu harus dilaporkan ke instruktur sebelum mesin dihidupkan.</div></div>
     </div>
   </div>`;
 };
 App.binders.peralatan=function(){
+  const helper=document.getElementById('toolImgHelper');
+  const configBtn=document.getElementById('toolImgConfigBtn');
+  const closeBtn=document.getElementById('toolImgCloseHelper');
+  const applyBtn=document.getElementById('toolImgApplyBtn');
+  const resetBtn=document.getElementById('toolImgResetBtn');
+  const folderInput=document.getElementById('toolFolderInput');
+  const repoInput=document.getElementById('toolRepoInput');
+  if(configBtn && helper){
+    configBtn.onclick=()=>{
+      const show=helper.classList.toggle('hidden');
+      helper.dataset.pinned=show?'':'1';
+    };
+  }
+  if(closeBtn && helper){
+    closeBtn.onclick=()=>{helper.classList.add('hidden');delete helper.dataset.pinned;};
+  }
+  if(applyBtn){
+    applyBtn.onclick=()=>{
+      localStorage.setItem('wls-tool-folder',folderInput?folderInput.value.trim():'');
+      localStorage.setItem('wls-tool-repo',repoInput?repoInput.value.trim():'');
+      App.toolImg.loadAll(true);
+    };
+  }
+  if(resetBtn){
+    resetBtn.onclick=()=>{
+      localStorage.removeItem('wls-tool-folder');
+      localStorage.removeItem('wls-tool-repo');
+      if(folderInput)folderInput.value='img';
+      if(repoInput)repoInput.value='';
+      App.toolImg.loadAll(true);
+    };
+  }
   document.querySelectorAll('[data-tool]').forEach(el=>{
     el.onclick=()=>{
-      const t=App.tools[parseInt(el.dataset.tool)];
+      const idx=parseInt(el.dataset.tool);
+      const t=App.tools[idx];
+      const url=App.toolImg.resolved[idx];
       App.openModal(`<i data-lucide="${t.ic}"></i> ${t.n}`,
         `<div class="modal-tool-grid">
-          <div class="tc-ill ${t.img?'has-img':''}">${App.renderToolVisual(t,true)}</div>
+          <div class="tc-ill has-img ${url?'photo-loaded':''}">
+            ${url?`<img class="tool-photo" src="${url}" alt="${t.n}">`:''}
+            <span class="tc-fallback"><i data-lucide="${t.ic}" style="width:48px;height:48px"></i></span>
+          </div>
           <div>
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
               <h3 style="margin:0;color:var(--neon)">${t.n}</h3>
@@ -2509,6 +2883,7 @@ App.binders.peralatan=function(){
         </div>`);
     };
   });
+  App.toolImg.loadAll(false);
 };
 
 /* ---------- MENU 4: TEKNIK PENGELASAN SMAW (animation) ---------- */
