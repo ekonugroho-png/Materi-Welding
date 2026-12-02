@@ -6,11 +6,17 @@
 <!-- Sampaikan origin situs ke pemutar YouTube untuk mencegah Error 153. -->
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="description" content="Welding Learning System - Politeknik ATMI Surakarta. Media pembelajaran interaktif Section Welding: SMAW, MIG/MAG, TIG, posisi pengelasan, cacat las, dan K3." />
+<script>
+/* Cadangan penyimpanan: jika browser memblokir storage, pakai memori sementara. */
+(function(){['localStorage','sessionStorage'].forEach(function(n){var ok=true;try{window[n].getItem('x');}catch(e){ok=false;}
+if(ok)return;var m={};var st={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}}};
+try{Object.defineProperty(window,n,{value:st,configurable:true});}catch(e){}});})();
+</script>
 <title>Pembelajaran Section Welding (Weld) | Politeknik ATMI Surakarta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script>
 /* Minimal inline icon fallback: keeps the downloaded HTML usable when CDN access is restricted. */
 if(!window.lucide){
@@ -2508,6 +2514,19 @@ App.renderers.dasar=function(){
 };
 
 /* ---------- MENU 3: PERALATAN & APD ---------- */
+/* Foto APD Keselamatan Kerja: assets/img/Keselamatan Kerja/<Nama>.jpeg */
+App.k3ImgFolder='assets/img/Keselamatan Kerja/';
+App.k3ImgFiles=['Topeng Las','Kacamata Bening','Apron','Sarung Tangan','Pelindung Lengan','Safety Shoes','Ear Plug','Masker'];
+App.k3ImgUrl=function(name){return encodeURI(this.k3ImgFolder+name+'.jpeg');};
+App.k3ImgFallback=function(img){
+  const step=+(img.dataset.step||0);
+  const name=img.alt;
+  const meta=(this.toolImg&&this.toolImg.repoMeta)||null;
+  const tries=[];
+  if(meta)tries.push(`https://raw.githubusercontent.com/${encodeURIComponent(meta.owner)}/${encodeURIComponent(meta.repo)}/${meta.branch}/${encodeURI(this.k3ImgFolder+name+'.jpeg')}`);
+  tries.push(encodeURI(this.k3ImgFolder+name+'.jpg'),encodeURI(this.k3ImgFolder+name+'.png'));
+  if(step<tries.length){img.dataset.step=step+1;img.src=tries[step];}
+};
 App.tools=[
   {n:'Tempat Kerja',en:'Workstation',ic:'grid-2x2',files:['Tempat Kerja'],aliases:['tempat kerja','workstation','ruang kerja'],fn:'Area kerja yang aman & terorganisir untuk pengelasan',use:'Pastikan ventilasi baik, bebas bahan mudah terbakar',note:'Bersihkan area dari debu logam & sisa elektroda'},
   {n:'Mesin Las',en:'Welding Machine',ic:'cpu',files:['Mesin Las'],aliases:['mesin las','welding machine','trafo las'],fn:'Sumber arus listrik untuk menyalakan busur las',use:'Pilih polaritas & arus sesuai elektroda & tebal material',note:'Periksa kabel & saklar sebelum dihidupkan'},
@@ -4539,7 +4558,7 @@ App.renderers.k3=function(){
           {n:'Safety Shoes',ic:'footprints',fn:'Toe cap baja, sol tahan listrik'},
           {n:'Ear Plug',ic:'ear',fn:'Peredam bising gerinda/mesin'},
           {n:'Masker',ic:'wind',fn:'Menyaring asap & debu'}
-        ].map(t=>`<div class="tool-card"><div class="tc-ill"><i data-lucide="${t.ic}"></i></div><div class="tc-name">${t.n}</div><div class="tc-en" style="color:var(--text-dim);font-size:11px">${t.fn}</div></div>`).join('')}
+        ].map(t=>`<div class="tool-card"><div class="tc-ill has-img"><img class="tool-photo" src="${App.k3ImgUrl(t.n)}" alt="${t.n}" decoding="async" onload="this.parentNode.classList.add('photo-loaded');this.closest('.tool-card').classList.add('photo-loaded')" onerror="App.k3ImgFallback(this)"><span class="tc-fallback"><i data-lucide="${t.ic}"></i></span></div><div class="tc-name">${t.n}</div><div class="tc-en" style="color:var(--text-dim);font-size:11px">${t.fn}</div></div>`).join('')}
       </div>
       <div class="note-safety mt-3"><i data-lucide="alert-octagon"></i><div><strong>K3:</strong> Perlindungan kulit & mata wajib sebelum menyalakan mesin. Sinar UV dapat menyebabkan "flash burn" pada mata (radang kornea) tanpa disadari — gejala muncul beberapa jam setelah pajanan.</div></div>
     </div>`;
