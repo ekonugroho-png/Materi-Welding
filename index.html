@@ -1923,8 +1923,8 @@ const App = {
     // keyboard
     document.addEventListener('keydown',(e)=>this.handleKey(e));
     // last position
-    const last=localStorage.getItem('wls-menu');
-    if(last){this.navigate(last);}else{this.navigate('home');}
+    /* Selalu mulai dari Beranda, tidak membuka kembali materi terakhir. */
+    this.navigate('home');
     // lucide
     if(window.lucide)lucide.createIcons();
   },
