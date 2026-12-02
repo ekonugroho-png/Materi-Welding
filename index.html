@@ -5575,40 +5575,54 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
 
 <script>
 /* ===== PENGHITUNG PENGUNJUNG (GitHub Pages) =====
-   COUNTER_MODE:
-   'global' = total semua HP/laptop mahasiswa, via CounterAPI (gratis, tanpa login).
-              Satu perangkat dihitung sekali. Jika API gagal/offline, otomatis pakai hitungan lokal.
-   'local'  = hanya hitung berapa kali halaman dibuka di browser ini (localStorage). */
+   COUNTER_MODE: 'global' = total semua perangkat (layanan gratis, tanpa login) | 'local' = hanya browser ini.
+   Angka lokal tampil langsung; angka global menggantikannya begitu server menjawab.
+   Satu perangkat dihitung sekali. Server dicoba berurutan: Abacus, lalu CounterAPI. */
 var COUNTER_MODE='global';
-var COUNTER_NAMESPACE='atmi-surakarta-welding';   // ganti bila perlu (huruf kecil, tanpa spasi)
+var COUNTER_NAMESPACE='atmi-surakarta-welding';   // ganti dengan nama unik milik Anda
 var COUNTER_KEY='pengunjung';
 (function(){
-  var numEl=document.getElementById('visitorCount');
-  var box=document.getElementById('visitorCounter');
-  if(!numEl)return;
-  function store(){try{return window.localStorage}catch(e){return null}}
-  function fmt(n){try{return Number(n).toLocaleString('id-ID')}catch(e){return String(n)}}
-  function show(n,tip){numEl.textContent=fmt(n);if(box&&tip)box.title=tip;}
-  function localCount(){
-    var st=store(),n=0;
-    try{n=parseInt(st.getItem('atmi_weld_opens')||'0',10)||0;n++;st.setItem('atmi_weld_opens',String(n));}catch(e){n=1;}
-    return n;
+  function run(){
+    var numEl=document.getElementById('visitorCount'),box=document.getElementById('visitorCounter');
+    if(!numEl)return;
+    var st=null;try{st=window.localStorage;st.setItem('_t','1');st.removeItem('_t');}catch(e){st=null;}
+    function get(k){try{return st?st.getItem(k):null}catch(e){return null}}
+    function set(k,v){try{if(st)st.setItem(k,v)}catch(e){}}
+    function fmt(n){try{return Number(n).toLocaleString('id-ID')}catch(e){return String(n)}}
+    function show(n,tip){numEl.textContent=fmt(n);if(box&&tip)box.title=tip;}
+    var opens=(parseInt(get('atmi_weld_opens')||'0',10)||0)+1;set('atmi_weld_opens',String(opens));
+    show(opens,'Jumlah halaman ini dibuka di perangkat ini');
+    if(COUNTER_MODE!=='global')return;
+    var ns=encodeURIComponent(COUNTER_NAMESPACE),key=encodeURIComponent(COUNTER_KEY);
+    var counted=get('atmi_weld_counted')==='1';
+    function fetchJson(url){
+      var ctl=('AbortController' in window)?new AbortController():null;
+      var t=setTimeout(function(){if(ctl)ctl.abort()},8000);
+      return fetch(url,{signal:ctl?ctl.signal:undefined,cache:'no-store'}).then(function(r){
+        clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+    }
+    var providers=[
+      {name:'abacus',url:function(hit){return 'https://abacus.jasoncameron.dev/'+(hit?'hit':'get')+'/'+ns+'/'+key;},val:function(d){return d&&d.value;}},
+      {name:'counterapi',url:function(hit){return 'https://api.counterapi.dev/v1/'+ns+'/'+key+(hit?'/up':'/');},val:function(d){return d&&d.count;}}
+    ];
+    function tryProvider(idx,hit){
+      if(idx>=providers.length)return Promise.reject(new Error('semua server gagal'));
+      var p=providers[idx];
+      return fetchJson(p.url(hit)).then(function(d){
+        var n=p.val(d);if(typeof n!=='number')throw new Error('format');return n;
+      }).catch(function(){
+        if(!hit){return tryProvider(idx,true).catch(function(){return tryProvider(idx+1,hit);});} /* kunci belum ada -> buat */
+        return tryProvider(idx+1,hit);
+      });
+    }
+    tryProvider(0,!counted).then(function(n){
+      set('atmi_weld_counted','1');
+      show(n,'Total pengunjung dari semua perangkat');
+    }).catch(function(){
+      if(box)box.title='Server penghitung tidak terjangkau. Menampilkan hitungan di perangkat ini.';
+    });
   }
-  function localMode(note){show(localCount(),(note||'')+'Jumlah halaman ini dibuka di browser/perangkat ini');}
-  if(COUNTER_MODE!=='global'){localMode('');return;}
-  var base='https://api.counterapi.dev/v1/'+COUNTER_NAMESPACE+'/'+COUNTER_KEY;
-  var st=store(),counted=false;
-  try{counted=st&&st.getItem('atmi_weld_counted')==='1';}catch(e){}
-  function call(path){
-    var ctl=('AbortController' in window)?new AbortController():null;
-    var t=setTimeout(function(){ctl&&ctl.abort()},8000);
-    return fetch(base+path,{signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});
-  }
-  var req=counted?call('/').catch(function(){return call('/up');}):call('/up').then(function(d){try{st.setItem('atmi_weld_counted','1')}catch(e){}return d;});
-  req.then(function(d){
-    if(d&&typeof d.count==='number')show(d.count,'Total pengunjung (semua perangkat)');
-    else localMode('');
-  }).catch(function(){localMode('(Server penghitung tidak terjangkau) ');});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
 </script>
 </body>
