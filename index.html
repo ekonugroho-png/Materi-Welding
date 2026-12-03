@@ -4641,6 +4641,22 @@ App.binders.k3=function(){
 </script>
 <script>
 /* ---------- MENU 10: PENGOPERASIAN MESIN LAS ---------- */
+/* Foto mesin las: assets/img/Pengoperasian Mesin Las/<Nama Mesin>.jfif (relatif, lalu cadangan raw GitHub) */
+App.mesinImgFolder='assets/img/Pengoperasian Mesin Las/';
+App.mesinImgRepo={owner:'ekonugroho-png',repo:'Materi-Welding',branch:'main'};
+App.mesinImgUrl=function(name){return encodeURI(this.mesinImgFolder+name+'.jfif');};
+App.mesinImgFallback=function(img){
+  const step=+(img.dataset.step||0);
+  const name=img.alt, r=this.mesinImgRepo;
+  const tries=[
+    `https://raw.githubusercontent.com/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.repo)}/${r.branch}/${encodeURI(this.mesinImgFolder+name+'.jfif')}`,
+    encodeURI(this.mesinImgFolder+name+'.jpg'),
+    encodeURI(this.mesinImgFolder+name+'.jpeg'),
+    encodeURI(this.mesinImgFolder+name+'.png')
+  ];
+  if(step<tries.length){img.dataset.step=step+1;img.src=tries[step];}
+};
+
 App.machines=[
   {n:'Kobewel KA-302',ic:'cpu',specs:'DC TIG / DC MMA / Gouging · 0–320A · Hot Start 0–10 · Arc Force 0–10',steps:['Tentukan polaritas: DCSP (material tebal) / DCRP (material tipis)','Pasang kabel (electrode holder & ground clamp) sesuai polaritas','Ground clamp dihubungkan ke meja las / benda kerja','Pilih mode pengelasan (DC TIG, DC MMA, atau Gouging)','Atur Hot Start (skala 0–10)','Atur Welding Current (0–320 A) — sesuai diameter elektroda','Atur Arc Force (0–10) bila perlu penetrasi dalam','Saklar utama ON','Mesin siap digunakan','Pencekaman elektroda pada alur holder dengan kuat','Mematikan: saklar utama OFF']},
   {n:'Kobewel S 160 i',ic:'cpu',specs:'TIG / MMA · 10–160A · Electrode holder pada torch · Ground pada work piece',steps:['Tentukan polaritas DCSP / DCRP','Pasang kabel — electrode holder pada posisi torch, ground clamp pada work piece','Ground clamp ke meja/benda kerja','Pilih mode (TIG atau MMA)','Atur Welding Current (10–160 A) — sesuai diameter elektroda','Saklar utama ON → mesin siap','Pencekaman elektroda pada alur holder dengan kuat','Mematikan: saklar utama OFF']},
@@ -4660,7 +4676,7 @@ App.renderers.mesin=function(){
         <div class="grid-cards">
           ${App.machines.map((m,i)=>`<div class="tool-card" data-machine="${i}">
             <span class="tc-num">M${String(i+1).padStart(2,'0')}</span>
-            <div class="tc-ill"><i data-lucide="${m.ic}"></i></div>
+            <div class="tc-ill has-img"><img class="tool-photo" src="${App.mesinImgUrl(m.n)}" alt="${m.n}" decoding="async" loading="lazy" onload="this.parentNode.classList.add('photo-loaded')" onerror="App.mesinImgFallback(this)"><span class="tc-fallback"><i data-lucide="${m.ic}"></i></span></div>
             <div class="tc-name">${m.n}</div>
             <div class="tc-en" style="color:var(--text-dim);font-size:10px">${m.specs.split('·')[0].trim()}</div>
           </div>`).join('')}
@@ -4777,6 +4793,7 @@ App.binders.mesin=function(){
       const m=App.machines[i];
       proc.innerHTML=`
         <h3><i data-lucide="cpu"></i> ${m.n}</h3>
+        <div class="tc-ill has-img" style="height:200px;margin:0 0 12px"><img class="tool-photo" src="${App.mesinImgUrl(m.n)}" alt="${m.n}" decoding="async" onload="this.parentNode.classList.add('photo-loaded')" onerror="App.mesinImgFallback(this)"><span class="tc-fallback"><i data-lucide="${m.ic}"></i></span></div>
         <div class="sec-h">Spesifikasi</div>
         <p style="font-size:12.5px;color:var(--text-soft)">${m.specs}</p>
         <div class="sec-h">Urutan Pengoperasian</div>
