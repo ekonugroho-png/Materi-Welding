@@ -1766,10 +1766,12 @@ table.tech th{color:var(--cyan);background:rgba(42,99,159,.15);letter-spacing:.0
 @media (max-width:640px){.home-instructor img{width:88px;height:117px}}
 
 /* Blok Instruktur Section Welding (Beranda) */
-.home-instr-block{margin-top:16px;padding:16px 18px;border-radius:16px;border:1px solid var(--panel-border,rgba(148,163,184,.25));background:rgba(7,19,36,.35)}
+.home-instr-block{margin-top:16px;padding:clamp(16px,2vw,24px);border-radius:20px;border:1px solid var(--panel-border);background:var(--panel);box-shadow:var(--shadow)}
+.home-instr-block h2{color:var(--heading)}
+.home-instr-card strong{color:var(--heading)}
 .home-instr-block h2{margin:0 0 4px;font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:.08em}
 .home-instr-block>p{margin:0 0 14px;font-size:13px;color:var(--text-soft,#94a3b8)}
-.home-instr-list{display:flex;flex-wrap:wrap;gap:16px}
+.home-instr-list{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 .home-instr-card{margin:0;width:150px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .home-instr-card .instr-photo{width:150px;height:200px;border-radius:14px;border:2px solid var(--cyan,#22D3EE);box-shadow:0 8px 24px rgba(37,99,235,.35);object-fit:cover;object-position:center top;display:block}
 .home-instr-card .instr-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;border-style:dashed;color:var(--text-dim,#94a3b8);font-size:11px;background:rgba(148,163,184,.08)}
